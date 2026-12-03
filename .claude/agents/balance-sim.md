@@ -28,10 +28,10 @@ or still a stub, stop and say which.
 - Your job is to measure, not to fix. Never change a rule constant, and
   never tune the simulator so that a pass mark is met. A failing report is a
   valid result: report it as it is.
-- The spec leaves some things open, such as how draws, a tie for highest
-  stat and equal speed are counted, and where partial results are written.
-  Do not guess silently. Ask the main session, or if told to go on, state
-  the choice you made at the top of the report.
+- Section 11 says how battles are counted and where partial results go. If
+  you meet a case it does not cover, do not guess silently. Ask the main
+  session, or if told to go on, state the choice you made at the top of the
+  report.
 - The run must be deterministic: the same fixed seed gives the same report.
   Run it twice and confirm the two reports are identical.
 

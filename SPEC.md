@@ -112,10 +112,13 @@ merges.
    3. The engine's `deriveCreature`, on its own, because the validator needs
       it.
    4. Everything else as it passes its tests.
-2. Once the engine, validator and dummy adapter are on `main`: runner and
-   balance simulator. This is the first checkpoint, `dummy-vs-dummy` in the
-   terminal.
-3. Then: real adapters, the 3D arena and the art pipeline.
+2. Once the engine, validator and dummy adapter are on `main`: the runner.
+   This is the first checkpoint, `dummy-vs-dummy` in the terminal.
+3. Once the runner is on `main` and the checkpoint has passed: the balance
+   simulator. It plays its battles through `playMatch`, so it cannot run
+   before then.
+4. Also after the checkpoint, alongside the simulator: real adapters, the 3D
+   arena and the art pipeline.
 
 ## 4. Creature rules
 
@@ -502,6 +505,23 @@ creature. Pass marks:
 - No highest-stat group above 60%
 - No element above 55%
 - The faster creature below 58%
+
+How the simulator plays and counts:
+
+- `playMatch` gets its creatures from the adapters, so the simulator wraps
+  the dummy adapter: the wrapper's `designCreature` returns the generated
+  creature and its `chooseMove` is the dummy adapter's.
+- A win rate is wins divided by appearances. A creature appears once in each
+  battle it fights, so a battle between two creatures of the same group
+  counts as two appearances and at most one win. A draw is an appearance and
+  not a win.
+- A creature whose highest stat is tied between two or more stats is left
+  out of the highest-stat report.
+- A battle between creatures of equal speed is left out of the
+  faster-creature report.
+- The report states how many battles were draws and how many were left out
+  of each breakdown.
+- Partial results go to `matches/sim-partial.json`, which git ignores.
 
 Rule constants in this file are starting values. They change only on a
 failing balance report, and this file is updated first.
