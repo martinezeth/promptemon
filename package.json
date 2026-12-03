@@ -17,9 +17,9 @@
   "version": "1.0.0",
   "scripts": {
     "test": "vitest run",
-    "match": "tsx src/runner/match.ts",
+    "match": "tsx --env-file-if-exists=.env src/runner/match.ts",
     "replay": "tsx src/runner/replay.ts",
-    "serve": "tsx src/runner/serve.ts",
+    "serve": "tsx --env-file-if-exists=.env src/runner/serve.ts",
     "dev": "vite",
     "sim": "tsx src/sim/index.ts",
     "typecheck": "tsc --noEmit"

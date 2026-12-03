@@ -43,21 +43,26 @@ you would use instead. Do not swap anything on your own.
 | `fixtures/sample-events.json`, `fixtures/silhouettes/`, `fixtures/art-style-suffix.txt` | See below | arena-builder agent creates these |
 | `fixtures/default-creatures.json`, `fixtures/name-blocklist.json` | See below | Codex creates these |
 | `config/models.ts` | Model IDs, settings, matchups | Codex creates this first |
-| `package.json`, lockfile, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `.gitignore` | Root files | Main session only |
+| `package.json`, lockfile, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `.gitignore`, `CLAUDE.md`, `AGENTS.md`, `.claude/agents/` | Root files | Main session only |
 
-No source folder, fixture or agent definition exists yet. The agents named
-in the Owner column are created when the build starts, and Codex is a
-separate tool working in the same repo.
+The agents named in the Owner column are defined in `.claude/agents/`. Each
+works on its own branch in its own worktree. Codex is a separate tool working
+on the `codex` branch in its own worktree, so neither tool writes over the
+other's work. No fixture exists yet, and the only source files are the stubs
+described below.
 
 Edit only your own folders. Each file in `fixtures/` belongs to the owner
 named above, and nobody else edits it.
 
-**Root files.** `package.json`, the lockfile and `.gitignore` exist already.
-`tsconfig.json`, `vite.config.ts` and `vitest.config.ts` do not, and the main
-session writes them before any agent starts. The npm scripts in section 9 are
-defined and point at the entry files in the next table, which are not written
-yet, so each script fails until its owner writes that file. If you need a new dependency, a new script or
-a config change, stop and ask. Do not edit a root file on your branch.
+**Root files.** All of them exist. `vite.config.ts` sets the arena's root to
+`src/arena`, lets it import from `shared/` and `fixtures/`, and passes `/api`
+through to port 8787. `vitest.config.ts` runs `tests/**/*.test.ts` in Node.
+The npm scripts in section 9 are defined and point at the entry files in the
+next table, which are not written yet, so each script fails until its owner
+writes that file. `match` and `serve` load `.env` when it exists. A worktree
+has no `.env`, which is fine for `dummy-vs-dummy`. If you need a new
+dependency, a new script or a config change, stop and ask. Do not edit a root
+file on your branch.
 
 **Entry files.** Every module is imported through its entry file, with these
 exact export names. Tests are written against these names.
@@ -74,12 +79,22 @@ exact export names. Tests are written against these names.
 | `src/sim/index.ts` | Script for `npm run sim` | balance-sim |
 | `src/arena/index.html` | Page for `npm run dev` | arena-builder |
 
+**Stubs.** So that tests and `npm run typecheck` work from the first day,
+every entry file with TypeScript exports starts on `main` as a typed stub:
+the exact signatures, with bodies that throw "not implemented"
+(`requestArt` returns `null`). The main session has written the stubs for
+`src/engine/index.ts`, `src/runner/index.ts` and `src/art/index.ts`. Codex
+writes the stubs for `src/validator/index.ts`, `src/adapters/index.ts` and
+`config/models.ts` as its first commit, and the main session merges that
+commit before anything else of Codex's. An owner replaces a stub's bodies and
+never changes its signatures.
+
 **Fixture files.**
 
 | File | Contents |
 | --- | --- |
 | `fixtures/default-creatures.json` | Array of two legal `CreatureSpec` objects. Side a is given the first, side b the second |
-| `fixtures/name-blocklist.json` | Array of lower-case strings |
+| `fixtures/name-blocklist.json` | Array of lower-case strings, at least one |
 | `fixtures/sample-events.json` | `BattleEvent[]` for one complete match, `match_start` to `match_end` |
 | `fixtures/silhouettes/` | One or more neutral SVG silhouettes, tinted by element in the browser |
 | `fixtures/art-style-suffix.txt` | The fixed style suffix, plain text |
@@ -89,8 +104,14 @@ merges.
 
 1. Start together: engine, tests, plain view (against
    `fixtures/sample-events.json`), and Codex's config, fixtures, validator
-   and dummy adapter. The validator needs `deriveCreature`, so the engine
-   lands that export first.
+   and dummy adapter. Merges into `main` happen in this order, and every
+   branch picks up `main` after each one:
+   1. Codex's stubs.
+   2. The tests, written but not run, so every builder can run the tests for
+      its own module.
+   3. The engine's `deriveCreature`, on its own, because the validator needs
+      it.
+   4. Everything else as it passes its tests.
 2. Once the engine, validator and dummy adapter are on `main`: runner and
    balance simulator. This is the first checkpoint, `dummy-vs-dummy` in the
    terminal.
@@ -108,7 +129,8 @@ and exactly four moves.
 plant, plant beats water.
 
 **Moves.** Each move has a name, `power` (integer 20 to 100) and `accuracy`
-(0.5 to 1.0). A move uses its creature's element.
+(0.5 to 1.0, with at most two decimal places). A move uses its creature's
+element.
 
 **Move budget.** The sum over the four moves of `power * accuracy` must be
 200 or less.
@@ -117,6 +139,18 @@ plant, plant beats water.
 
 - Maximum hit points = `50 + 4 * hp`
 - Energy cost of a move = `ceil(power * accuracy / 15)`
+
+**Whole-number arithmetic.** Fractions such as `0.57 * 100` do not come out
+exact in JavaScript, so the budget and the energy cost are never computed
+from `accuracy` directly. Every module that needs them uses
+`pct = Math.round(accuracy * 100)`, a whole number from 50 to 100:
+
+- Budget: the sum of `power * pct` over the four moves must be 20000 or less
+- Energy cost: `Math.ceil((power * pct) / 1500)`
+- Two decimal places: `Math.abs(accuracy * 100 - pct) < 1e-9`
+
+The accuracy check in battle (section 6) still compares the draw with
+`accuracy` itself.
 
 ## 5. Validator
 
@@ -128,12 +162,28 @@ reason:
 - Stats outside 10 to 45, non-integer stats, or stats not totalling 100
 - A number of moves other than four
 - Power or accuracy outside their ranges
+- An accuracy with more than two decimal places
 - A move budget above 200
 - An unknown element
 - A franchise name from `fixtures/name-blocklist.json`. Lower-case the
   creature name and strip everything but letters and digits: reject if the
   result contains a blocklist entry. Also reject if the description contains
   an entry as a whole word, ignoring case
+
+**Reason format.** Every reason is `<code>: <text>`. The text is free and
+written for the model that has to fix its design. The code is one of these,
+and tests check the code only:
+
+| Code | Raised when |
+| --- | --- |
+| `schema` | The data does not parse with `CreatureSpecSchema`. This covers a stat out of range or not an integer, a number of moves other than four, power or accuracy out of range, and an unknown element. The text names the field. No other check runs |
+| `stat_total` | The four stats do not total 100 |
+| `accuracy_precision` | An accuracy has more than two decimal places |
+| `move_budget` | The move budget is above 200 |
+| `blocked_name` | The name or the description matches the blocklist |
+
+When the data parses, every other check runs and every failure is reported,
+one reason each.
 
 An accepted creature is returned as a `Creature`, built by calling the
 engine's `deriveCreature`. The validator does not compute derived values
@@ -283,8 +333,8 @@ interface ModelAdapter {
 
 **Model config.** Codex creates `config/models.ts` first, from the table
 below. Nothing in the repo is prepared except this spec, `shared/types.ts`,
-installed dependencies, `package.json`, `.gitignore`, `.env.example` and
-`.cursorignore`. `config/models.ts` is the only place
+installed dependencies, the root files and stubs of section 3,
+`.env.example` and `.cursorignore`. `config/models.ts` is the only place
 model IDs and thinking settings appear. Adapters read from it and never
 hard-code a model name. Pinned IDs:
 
@@ -431,7 +481,10 @@ then sends `ArtReady` with `url: null`. The image model ID comes from
 They import modules through the entry files in section 3 and never read the
 code under `src/`:
 
-- Validator: every rejection in section 5, and legal samples that pass
+- Validator: every rejection in section 5, checked by reason code and never
+  by reason text, and legal samples that pass, including one whose budget is
+  exactly 200. Blocklist cases are built from the first entry of
+  `fixtures/name-blocklist.json`, which the tests may read
 - Determinism: the same seed and actions give an identical event log twice
 - Invariants: hit points between 0 and maximum, energy between 0 and 10, no
   match longer than 20 turns
@@ -455,12 +508,16 @@ failing balance report, and this file is updated first.
 
 ## 12. Rules for every agent
 
-- Run your module's tests before reporting done, and paste the output.
+- Run your module's tests before reporting done, and paste the output. They
+  are the files in `tests/` that import your entry file, and they reach your
+  branch from `main`. Only the test writer adds or changes a test.
 - Report what you did not finish or could not verify.
 - Never edit a test to make it pass.
-- The test writer starts before the code exists, so it cannot run its tests
-  at first. It reports them as written but not run, then runs them once the
-  main session has merged the code they import. When a test and the code
+- The test writer starts before the code exists, so its tests fail against
+  the stubs at first. It writes one test file per entry file, confirms they
+  typecheck, and reports them as written but not run. The main session
+  merges them at once. The test writer runs them again once the main session
+  has merged the code they import. When a test and the code
   disagree, the main session decides which is wrong, and a test changes only
   on that decision.
 - Never change `shared/types.ts`. If a type is wrong, stop and say so.
