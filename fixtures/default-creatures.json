@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Kilnwhorl",
+    "description": "A spiral of fired clay walks on six charcoal feet. When startled it whistles through vents along its shell.",
+    "element": "ember",
+    "stats": { "hp": 28, "attack": 30, "defense": 24, "speed": 18 },
+    "moves": [
+      { "name": "Cinder Tap", "power": 30, "accuracy": 1 },
+      { "name": "Kiln Bell", "power": 50, "accuracy": 0.9 },
+      { "name": "Ash Wheel", "power": 70, "accuracy": 0.8 },
+      { "name": "Furnace Whistle", "power": 90, "accuracy": 0.7 }
+    ]
+  },
+  {
+    "name": "Rillstitch",
+    "description": "This narrow swimmer sews fallen leaves into a floating den with threads of foam. Its forked tail flicks beads of water at intruders.",
+    "element": "water",
+    "stats": { "hp": 23, "attack": 24, "defense": 21, "speed": 32 },
+    "moves": [
+      { "name": "Bead Flick", "power": 25, "accuracy": 1 },
+      { "name": "Foam Knot", "power": 45, "accuracy": 1 },
+      { "name": "Wake Stitch", "power": 75, "accuracy": 0.8 },
+      { "name": "Spindle Jet", "power": 100, "accuracy": 0.7 }
+    ]
+  }
+]
