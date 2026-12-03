@@ -1,0 +1,41 @@
+{
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@google/genai": "^3.7.0",
+    "@hono/node-server": "^2.1.11",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "hono": "^4.13.23",
+    "openai": "^7.68.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "seedrandom": "^3.0.5",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
+  },
+  "name": "promptemon",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "vitest run",
+    "match": "tsx src/runner/match.ts",
+    "replay": "tsx src/runner/replay.ts",
+    "serve": "tsx src/runner/serve.ts",
+    "dev": "vite",
+    "sim": "tsx src/sim/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/seedrandom": "^3.0.8",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "private": true
+}
