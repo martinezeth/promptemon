@@ -1,5 +1,11 @@
 # Promptemon: build spec
 
+**Locked on 2026-12-03.** This file changes only when a change is essential:
+something in it is wrong, contradicts `shared/types.ts`, or blocks the build.
+Only the main session edits it, and only with the project owner's approval.
+A gap that one owner can settle inside its own folder is reported, not
+written in here.
+
 This file is the single source of truth for every coding agent. Read it and
 `shared/types.ts` before writing anything. If something here is ambiguous,
 stop and say so instead of guessing.
@@ -201,7 +207,7 @@ resubmissions the runner substitutes a default creature from `fixtures/`.
 at the start of each turn after the first.
 
 **Basic strike.** Always legal. Power 20, accuracy 1.0, energy cost 0, no
-element (multiplier 1.0).
+element (multiplier 1.0). Its `moveName` in events is `"Basic Strike"`.
 
 **Legal move.** A move the creature can afford with its current energy, or
 the basic strike.
@@ -209,7 +215,8 @@ the basic strike.
 **Turn order.** Both actions are chosen before either resolves. The creature
 with higher speed acts first. Equal speed is settled by one seeded coin flip
 per turn. If the first action makes the opponent faint, the second action
-does not happen.
+does not happen: that side spends no energy, has no event, takes no random
+draw and gets no entry in `movesUsed`.
 
 **Resolving an action.**
 
@@ -223,7 +230,9 @@ does not happen.
    with a minimum of 1. `attack` is the attacker's, `defense` the defender's.
 4. Multiplier: 1.5 if the move's element beats the defender's, 0.67 if the
    defender's beats the move's, otherwise 1.0.
-5. Subtract damage from hit points, never below 0.
+5. Subtract damage from hit points, never below 0. The `hit` event carries
+   the full computed damage even when fewer hit points were left, and
+   `targetHp` is then 0.
 
 **Bad input.** An illegal move, a malformed reply or a timeout becomes a
 basic strike. The runner records which kind it was, and counts each kind per
@@ -232,7 +241,8 @@ counts as a timeout.
 
 **End.** The match ends when a creature reaches 0 hit points. If turn 20
 completes with both standing, the higher remaining percentage of hit points
-wins. Equal percentages are a draw.
+wins. Equal percentages are a draw. Percentages are compared in whole
+numbers, `a.hp * b.maxHp` against `b.hp * a.maxHp`, never by dividing.
 
 **Hand-calculated damage cases (roll fixed for the test):**
 
@@ -254,8 +264,9 @@ resolveTurn(state: BattleState, actionA: Action, actionB: Action, seed: string)
   number. The same inputs always give the same output.
 - Only the engine changes battle state.
 - It throws if the match is already finished, or if an action names a move
-  the creature cannot afford. The runner turns illegal moves into basic
-  strikes before calling it.
+  the creature cannot afford. Both actions are checked before either
+  resolves, so it throws even if that action would have been skipped by a
+  faint. The runner turns illegal moves into basic strikes before calling it.
 
 **Other exports of `src/engine/index.ts`.** All pure.
 
@@ -273,6 +284,8 @@ legalMoves(state: BattleState, side: SideId): MoveChoice[]
   points, 5 energy) and the single event `match_start`.
 - `computeDamage` is step 3 of section 6 including the minimum of 1. The
   hand-calculated cases are tested through it.
+- `legalMoves` returns the affordable move indices in ascending order, then
+  `"basic"` last.
 - `resolveTurn` emits `match_end` in the events of the turn that ends the
   match.
 
