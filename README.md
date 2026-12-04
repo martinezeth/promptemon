@@ -125,8 +125,6 @@ Not built or known to be rough:
 
 - **3D arena.** Only the plain view exists.
 - **Balance simulator.** `npm run sim` has no entry file yet.
-- **`playMatch` has no tests** in `tests/`. It was checked with throwaway
-  scripts only.
 - **Pictures can keep patches of the background colour** where the creature
   fully encloses them.
 - **A dropped server connection** leaves the arena on "Receiving" until Stop
