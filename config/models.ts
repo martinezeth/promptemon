@@ -1,6 +1,6 @@
 export const MODELS = {
-  claude: { id: "claude-opus-5-5", design: "xhigh", turn: "low" },
-  gemini: { id: "gemini-4-neon", design: "high", turn: "low" },
+  claude: { id: "claude-opus-5-5", design: "high", turn: "low" },
+  gemini: { id: "gemini-4-neon", design: "medium", turn: "low" },
   gpt: { id: "gpt-6.2-astra", design: "xhigh", turn: "low" },
   art: { id: "gpt-image-2.6-sunburst" },
 } as const;
