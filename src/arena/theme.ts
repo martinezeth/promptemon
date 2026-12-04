@@ -29,7 +29,7 @@ function group(
 }
 
 const variables: Record<string, string> = {
-  ...group("layout", LAYOUT, px),
+  ...group("layout", LAYOUT, px, ["faintedOpacity"]),
   ...group("bar", BARS, px, [], ["transitionMs"]),
   ...group("type", TYPE, px, ["lineHeight", "weightNormal", "weightBold"]),
   ...group("colour", COLOURS, px),
