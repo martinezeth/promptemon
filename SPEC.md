@@ -357,7 +357,7 @@ hard-code a model name. Pinned IDs:
 | Role | Model ID | Design setting | Turn setting |
 | --- | --- | --- | --- |
 | Claude battler | `claude-opus-5-5` | high | low |
-| Gemini battler | `gemini-4-neon` | medium | low |
+| Gemini battler | `gemini-4-neon` | low | low |
 | GPT battler | `gpt-6.2-astra` | xhigh | low |
 | Creature art | `gpt-image-2.6-sunburst` | n/a | n/a |
 
