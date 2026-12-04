@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Four-legged creature silhouette">
+  <!-- Neutral silhouette: one flat shape on a transparent background. The
+       arena tints it by element, using the shape as a mask. -->
+  <path fill="#000" d="M38 150c-6-30 14-58 50-64 20-3 44-2 64 2 6-18 20-34 40-40l-4 22c12-2 24 2 32 12 8 11 9 26 2 38l10 14-14 8c-8 6-18 9-28 8l-6 6 6 58h-26l-8-46c-16 6-36 8-56 4l-6 42H68l-2-50c-8-4-14-10-18-16l-18 12-10-14z"/>
+</svg>
