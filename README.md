@@ -121,21 +121,10 @@ Working:
 - The plain-view arena: health and energy bars, event log, each creature's
   owning model, generated pictures with the background removed.
 
-Not built or known to be rough:
-
-- **3D arena.** Only the plain view exists.
-- **Balance simulator.** `npm run sim` has no entry file yet.
-- **Pictures can keep patches of the background colour** where the creature
-  fully encloses them.
-- **A dropped server connection** leaves the arena on "Receiving" until Stop
-  is pressed. It never starts a second match by itself.
-- **Design time varies.** A model that takes longer than 60 seconds to
-  design fights with a default creature.
+Further iteration will be a 3d Arena, rather than a 2D UI.
 
 This version is meant to run locally only.
 
 ## Working on it
-
-The project is built by several coding agents, each owning its own folders.
 Before changing anything, read [SPEC.md](SPEC.md) sections 3 and 12, and
 [CLAUDE.md](CLAUDE.md) or [AGENTS.md](AGENTS.md).
