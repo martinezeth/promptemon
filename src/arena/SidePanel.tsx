@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 import { RULES, type SideId } from "../../shared/types.ts";
+import { UNKNOWN_OWNER, type Owner } from "./owners.ts";
+import { Portrait, type ArtState } from "./Portrait.tsx";
 import { ELEMENT_TINT } from "./tuning.ts";
 import type { SideView } from "./view.ts";
 
@@ -37,15 +39,25 @@ function Bar({ id, kind, label, value, max }: BarProps) {
 interface SidePanelProps {
   side: SideId;
   view: SideView | null;
-  art: string | null;
+  art: ArtState;
+  // Null before any match has been started.
+  owner: Owner | null;
 }
 
-export function SidePanel({ side, view, art }: SidePanelProps) {
+export function SidePanel({ side, view, art, owner }: SidePanelProps) {
   if (view === null) {
     return (
       <section className="panel side" data-testid={`side-${side}`}>
-        <h2 className="side-name muted">Side {side.toUpperCase()}</h2>
-        <p className="muted">Waiting for the match to start.</p>
+        <div className="side-details">
+          <h2 className="side-name muted">Side {side.toUpperCase()}</h2>
+          {owner === null ? null : (
+            <p className="owner" data-testid={`owner-${side}`}>
+              <span className="owner-caption">Owned by</span>{" "}
+              <span className="owner-label">{owner.label}</span>
+            </p>
+          )}
+          <p className="muted">Waiting for the match to start.</p>
+        </div>
       </section>
     );
   }
@@ -57,30 +69,36 @@ export function SidePanel({ side, view, art }: SidePanelProps) {
       data-testid={`side-${side}`}
       style={tint}
     >
-      <h2 className="side-name">
-        {creature.name}
-        <span className="element-tag">{creature.element}</span>
-        {view.fainted ? <span className="fainted-tag">fainted</span> : null}
-      </h2>
-      <Bar
-        id={`hp-${side}`}
-        kind="hp"
-        label="Health"
-        value={view.hp}
-        max={creature.maxHp}
-      />
-      <Bar
-        id={`energy-${side}`}
-        kind="energy"
-        label="Energy"
-        value={view.energy}
-        max={RULES.energyMax}
-      />
-      {art === null ? null : (
-        <p className="muted small" data-testid={`art-${side}`}>
-          {art}
+      <Portrait creature={creature} art={art} testId={`portrait-${side}`} />
+      <div className="side-details">
+        <h2 className="side-name">
+          {creature.name}
+          <span className="element-tag">{creature.element}</span>
+          {view.fainted ? <span className="fainted-tag">fainted</span> : null}
+        </h2>
+        <p className="owner" data-testid={`owner-${side}`}>
+          <span className="owner-caption">
+            Side {side.toUpperCase()}, owned by
+          </span>{" "}
+          <span className="owner-label">
+            {(owner ?? UNKNOWN_OWNER).label}
+          </span>
         </p>
-      )}
+        <Bar
+          id={`hp-${side}`}
+          kind="hp"
+          label="Health"
+          value={view.hp}
+          max={creature.maxHp}
+        />
+        <Bar
+          id={`energy-${side}`}
+          kind="energy"
+          label="Energy"
+          value={view.energy}
+          max={RULES.energyMax}
+        />
+      </div>
     </section>
   );
 }

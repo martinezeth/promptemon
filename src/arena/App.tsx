@@ -3,6 +3,14 @@ import sampleEvents from "../../fixtures/sample-events.json";
 import type { ArtReady, BattleEvent, SideId } from "../../shared/types.ts";
 import { EventLog } from "./EventLog.tsx";
 import { fetchMatchups } from "./matchups.ts";
+import {
+  describeMatchup,
+  ownersFor,
+  SAMPLE_OWNERS,
+  UNKNOWN_OWNERS,
+  type Owners,
+} from "./owners.ts";
+import { NO_ART, type ArtState } from "./Portrait.tsx";
 import { SidePanel } from "./SidePanel.tsx";
 import {
   isBattleEvent,
@@ -24,7 +32,7 @@ interface Status {
   text: string;
 }
 
-const NO_ART: Record<SideId, string | null> = { a: null, b: null };
+const NO_ART_YET: Record<SideId, ArtState> = { a: NO_ART, b: NO_ART };
 
 const STREAM_END_STATUS: Record<StreamEnd, Status> = {
   complete: {
@@ -51,7 +59,9 @@ export function App() {
   const [selected, setSelected] = useState("");
   const [live, setLive] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
-  const [art, setArt] = useState(NO_ART);
+  const [art, setArt] = useState(NO_ART_YET);
+  // Whose match is on screen. Null until one has been started.
+  const [owners, setOwners] = useState<Owners | null>(null);
   const stream = useRef<MatchStream | null>(null);
 
   // Fill the picker. This is a plain request and starts no match.
@@ -87,7 +97,7 @@ export function App() {
   function start(): void {
     if (!canStart) return;
     playback.reset();
-    setArt(NO_ART);
+    setArt(NO_ART_YET);
     const opened = openMatchStream(selected, {
       onBattle: (event: BattleEvent) => {
         if (event.type === "match_start") {
@@ -100,8 +110,8 @@ export function App() {
           ...current,
           [ready.side]:
             ready.url === null
-              ? "Art failed. A silhouette will stand in."
-              : "Art is ready.",
+              ? { status: "failed" }
+              : { status: "url", url: ready.url },
         })),
       onEnd: (why: StreamEnd) => {
         stream.current = null;
@@ -110,6 +120,7 @@ export function App() {
       },
     });
     if (opened === null) return;
+    setOwners(ownersFor(selected));
     stream.current = opened;
     setLive(true);
     setStatus({
@@ -121,7 +132,8 @@ export function App() {
   function playSample(): void {
     if (busy) return;
     playback.reset();
-    setArt(NO_ART);
+    setArt(NO_ART_YET);
+    setOwners(SAMPLE_OWNERS);
     setStatus({
       tone: "info",
       text: "Playing the sample match from fixtures/sample-events.json. No server is involved.",
@@ -165,7 +177,7 @@ export function App() {
           {matchups.status === "ok" ? (
             matchups.names.map((name) => (
               <option key={name} value={name}>
-                {name}
+                {describeMatchup(name)}
               </option>
             ))
           ) : (
@@ -241,11 +253,11 @@ export function App() {
       )}
 
       <div className="sides">
-        <SidePanel side="a" view={view.a} art={art.a} />
-        <SidePanel side="b" view={view.b} art={art.b} />
+        <SidePanel side="a" view={view.a} art={art.a} owner={owners?.a ?? null} />
+        <SidePanel side="b" view={view.b} art={art.b} owner={owners?.b ?? null} />
       </div>
 
-      <EventLog lines={view.log} />
+      <EventLog lines={view.log} owners={owners ?? UNKNOWN_OWNERS} />
     </main>
   );
 }

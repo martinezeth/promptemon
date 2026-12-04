@@ -23,6 +23,8 @@ export interface LogLine {
   side: SideId | null;
   text: string;
   detail?: string;
+  // The reason the side's owner gave for a move, when it gave one.
+  reason?: string;
 }
 
 export interface ArenaView {
@@ -72,11 +74,12 @@ function line(
   side: SideId | null,
   text: string,
   detail?: string,
+  reason?: string,
 ): LogLine[] {
   const turn = event.type === "match_start" ? null : event.turn;
   return [
     ...view.log,
-    { id: view.log.length, turn, kind: event.type, side, text, detail },
+    { id: view.log.length, turn, kind: event.type, side, text, detail, reason },
   ];
 }
 
@@ -132,7 +135,8 @@ export function applyEvent(view: ArenaView, event: BattleEvent): ArenaView {
           event,
           event.side,
           `${nameOf(view, event.side)} uses ${event.moveName}${cost}.`,
-          note ?? event.reason,
+          note ?? undefined,
+          note === null ? event.reason : undefined,
         ),
       };
     }

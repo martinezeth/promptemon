@@ -1,7 +1,13 @@
 import { useEffect, useRef } from "react";
+import { reasonSpeaker, type Owners } from "./owners.ts";
 import type { LogLine } from "./view.ts";
 
-export function EventLog({ lines }: { lines: readonly LogLine[] }) {
+interface EventLogProps {
+  lines: readonly LogLine[];
+  owners: Owners;
+}
+
+export function EventLog({ lines, owners }: EventLogProps) {
   const list = useRef<HTMLOListElement>(null);
 
   // Keep the newest line in view.
@@ -31,6 +37,14 @@ export function EventLog({ lines }: { lines: readonly LogLine[] }) {
               <span className="log-text">{line.text}</span>
               {line.detail === undefined ? null : (
                 <span className="log-detail">{line.detail}</span>
+              )}
+              {line.reason === undefined || line.side === null ? null : (
+                <span className="log-detail log-reason">
+                  <span className="log-speaker">
+                    {reasonSpeaker(owners[line.side])}:
+                  </span>{" "}
+                  {line.reason}
+                </span>
               )}
             </span>
           </li>

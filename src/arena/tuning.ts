@@ -39,6 +39,10 @@ export const LAYOUT = {
   controlHeight: 36,
   controlPaddingX: 14,
   controlRadius: 8,
+  // Width and height of a creature's picture on the page.
+  portraitSize: 132,
+  // How solid a fainted creature's picture stays, 0 to 1.
+  faintedOpacity: 0.45,
   logHeight: 340,
   logLinePaddingY: 6,
   logTurnColumnWidth: 64,
@@ -62,6 +66,24 @@ export const TYPE = {
   lineHeight: 1.45,
   weightNormal: 400,
   weightBold: 650,
+} as const;
+
+// ---------- Creature art (SPEC.md section 10, step 3) ----------
+
+export const ART = {
+  // The picture is scaled down so its longer edge is at most this many
+  // pixels before the background is removed.
+  workSize: 512,
+  // Largest colour distance from the background colour that is still
+  // removed. Straight-line distance in RGB: 0 is identical, about 441 is
+  // black against white.
+  tolerance: 70,
+  // Edge pixels closer to the background than this are made partly
+  // transparent. Must be above `tolerance`.
+  edgeTolerance: 160,
+  // If at least this share of the picture is removed, there is no creature
+  // in it and the silhouette is shown instead.
+  maxRemovedFraction: 0.98,
 } as const;
 
 // ---------- Colour ----------
