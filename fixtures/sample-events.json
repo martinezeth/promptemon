@@ -1,0 +1,401 @@
+[
+  {
+    "type": "match_start",
+    "a": {
+      "name": "Cindermoth",
+      "description": "A heavy, broad-winged moth the size of a hawk, with charcoal-grey fur and wing scales that glow like banked coals. Two feathered antennae trail thin smoke, and a ring of orange light pulses along the edge of each wing when it is about to strike.",
+      "element": "ember",
+      "stats": {
+        "hp": 30,
+        "attack": 38,
+        "defense": 20,
+        "speed": 12
+      },
+      "moves": [
+        {
+          "name": "Kiln Dive",
+          "power": 90,
+          "accuracy": 0.6
+        },
+        {
+          "name": "Ash Scatter",
+          "power": 60,
+          "accuracy": 0.9
+        },
+        {
+          "name": "Spark Flick",
+          "power": 40,
+          "accuracy": 1
+        },
+        {
+          "name": "Coal Wing",
+          "power": 50,
+          "accuracy": 0.95
+        }
+      ],
+      "maxHp": 170,
+      "moveCosts": [
+        4,
+        4,
+        3,
+        4
+      ]
+    },
+    "b": {
+      "name": "Brookhorn",
+      "description": "A quick, wiry river ram with slate-blue wool that hangs in wet ropes and two spiral horns of clear, hardened water. Small streams run down its legs and pool where it stands, and its hooves leave ripples instead of prints.",
+      "element": "water",
+      "stats": {
+        "hp": 20,
+        "attack": 20,
+        "defense": 20,
+        "speed": 40
+      },
+      "moves": [
+        {
+          "name": "Flood Charge",
+          "power": 100,
+          "accuracy": 0.55
+        },
+        {
+          "name": "Horn Torrent",
+          "power": 70,
+          "accuracy": 0.8
+        },
+        {
+          "name": "Ripple Tap",
+          "power": 30,
+          "accuracy": 1
+        },
+        {
+          "name": "Current Ram",
+          "power": 60,
+          "accuracy": 0.95
+        }
+      ],
+      "maxHp": 130,
+      "moveCosts": [
+        4,
+        4,
+        2,
+        4
+      ]
+    },
+    "seed": "sample-36"
+  },
+  {
+    "type": "turn_start",
+    "turn": 1,
+    "energy": {
+      "a": 5,
+      "b": 5
+    }
+  },
+  {
+    "type": "move_used",
+    "turn": 1,
+    "side": "b",
+    "move": 2,
+    "moveName": "Ripple Tap",
+    "energyCost": 2,
+    "source": "model",
+    "reason": "Ripple Tap always lands and keeps energy in reserve."
+  },
+  {
+    "type": "hit",
+    "turn": 1,
+    "side": "b",
+    "damage": 17,
+    "multiplier": 1.5,
+    "targetHp": 153
+  },
+  {
+    "type": "move_used",
+    "turn": 1,
+    "side": "a",
+    "move": 1,
+    "moveName": "Ash Scatter",
+    "energyCost": 4,
+    "source": "model",
+    "reason": "Ash Scatter is my best damage for its cost and rarely misses."
+  },
+  {
+    "type": "miss",
+    "turn": 1,
+    "side": "a"
+  },
+  {
+    "type": "turn_start",
+    "turn": 2,
+    "energy": {
+      "a": 4,
+      "b": 6
+    }
+  },
+  {
+    "type": "move_used",
+    "turn": 2,
+    "side": "b",
+    "move": 3,
+    "moveName": "Current Ram",
+    "energyCost": 4,
+    "source": "model",
+    "reason": "Current Ram is nearly certain to hit and the element advantage does the rest."
+  },
+  {
+    "type": "hit",
+    "turn": 2,
+    "side": "b",
+    "damage": 31,
+    "multiplier": 1.5,
+    "targetHp": 122
+  },
+  {
+    "type": "move_used",
+    "turn": 2,
+    "side": "a",
+    "move": 2,
+    "moveName": "Spark Flick",
+    "energyCost": 3,
+    "source": "model",
+    "reason": "Spark Flick cannot miss and leaves energy for a bigger move next turn."
+  },
+  {
+    "type": "hit",
+    "turn": 2,
+    "side": "a",
+    "damage": 19,
+    "multiplier": 0.67,
+    "targetHp": 111
+  },
+  {
+    "type": "turn_start",
+    "turn": 3,
+    "energy": {
+      "a": 4,
+      "b": 5
+    }
+  },
+  {
+    "type": "move_used",
+    "turn": 3,
+    "side": "b",
+    "move": "basic",
+    "moveName": "Basic Strike",
+    "energyCost": 0,
+    "source": "timeout"
+  },
+  {
+    "type": "hit",
+    "turn": 3,
+    "side": "b",
+    "damage": 7,
+    "multiplier": 1,
+    "targetHp": 115
+  },
+  {
+    "type": "move_used",
+    "turn": 3,
+    "side": "a",
+    "move": 0,
+    "moveName": "Kiln Dive",
+    "energyCost": 4,
+    "source": "model",
+    "reason": "Brookhorn resists ember, so a big dive is worth the risk while I have the energy."
+  },
+  {
+    "type": "hit",
+    "turn": 3,
+    "side": "a",
+    "damage": 38,
+    "multiplier": 0.67,
+    "targetHp": 73
+  },
+  {
+    "type": "turn_start",
+    "turn": 4,
+    "energy": {
+      "a": 3,
+      "b": 8
+    }
+  },
+  {
+    "type": "move_used",
+    "turn": 4,
+    "side": "b",
+    "move": 1,
+    "moveName": "Horn Torrent",
+    "energyCost": 4,
+    "source": "model",
+    "reason": "Horn Torrent hits hard with the element advantage and I have the energy."
+  },
+  {
+    "type": "miss",
+    "turn": 4,
+    "side": "b"
+  },
+  {
+    "type": "move_used",
+    "turn": 4,
+    "side": "a",
+    "move": "basic",
+    "moveName": "Basic Strike",
+    "energyCost": 0,
+    "source": "model",
+    "reason": "Holding my energy for a bigger move next turn, so the basic strike will do."
+  },
+  {
+    "type": "hit",
+    "turn": 4,
+    "side": "a",
+    "damage": 14,
+    "multiplier": 1,
+    "targetHp": 59
+  },
+  {
+    "type": "turn_start",
+    "turn": 5,
+    "energy": {
+      "a": 6,
+      "b": 7
+    }
+  },
+  {
+    "type": "move_used",
+    "turn": 5,
+    "side": "b",
+    "move": 2,
+    "moveName": "Ripple Tap",
+    "energyCost": 2,
+    "source": "model",
+    "reason": "Ripple Tap always lands and keeps energy in reserve."
+  },
+  {
+    "type": "hit",
+    "turn": 5,
+    "side": "b",
+    "damage": 15,
+    "multiplier": 1.5,
+    "targetHp": 100
+  },
+  {
+    "type": "move_used",
+    "turn": 5,
+    "side": "a",
+    "move": 1,
+    "moveName": "Ash Scatter",
+    "energyCost": 4,
+    "source": "model",
+    "reason": "Ash Scatter is my best damage for its cost and rarely misses."
+  },
+  {
+    "type": "hit",
+    "turn": 5,
+    "side": "a",
+    "damage": 26,
+    "multiplier": 0.67,
+    "targetHp": 33
+  },
+  {
+    "type": "turn_start",
+    "turn": 6,
+    "energy": {
+      "a": 5,
+      "b": 8
+    }
+  },
+  {
+    "type": "move_used",
+    "turn": 6,
+    "side": "b",
+    "move": 0,
+    "moveName": "Flood Charge",
+    "energyCost": 4,
+    "source": "model",
+    "reason": "Cindermoth has low defense and water beats ember, so one Flood Charge could decide this."
+  },
+  {
+    "type": "hit",
+    "turn": 6,
+    "side": "b",
+    "damage": 59,
+    "multiplier": 1.5,
+    "targetHp": 41
+  },
+  {
+    "type": "move_used",
+    "turn": 6,
+    "side": "a",
+    "move": 2,
+    "moveName": "Spark Flick",
+    "energyCost": 3,
+    "source": "model",
+    "reason": "Spark Flick cannot miss and leaves energy for a bigger move next turn."
+  },
+  {
+    "type": "hit",
+    "turn": 6,
+    "side": "a",
+    "damage": 17,
+    "multiplier": 0.67,
+    "targetHp": 16
+  },
+  {
+    "type": "turn_start",
+    "turn": 7,
+    "energy": {
+      "a": 5,
+      "b": 7
+    }
+  },
+  {
+    "type": "move_used",
+    "turn": 7,
+    "side": "b",
+    "move": 3,
+    "moveName": "Current Ram",
+    "energyCost": 4,
+    "source": "model",
+    "reason": "Current Ram is nearly certain to hit and the element advantage does the rest."
+  },
+  {
+    "type": "hit",
+    "turn": 7,
+    "side": "b",
+    "damage": 35,
+    "multiplier": 1.5,
+    "targetHp": 6
+  },
+  {
+    "type": "move_used",
+    "turn": 7,
+    "side": "a",
+    "move": 3,
+    "moveName": "Coal Wing",
+    "energyCost": 4,
+    "source": "model",
+    "reason": "Coal Wing is reliable and I can afford it this turn."
+  },
+  {
+    "type": "hit",
+    "turn": 7,
+    "side": "a",
+    "damage": 24,
+    "multiplier": 0.67,
+    "targetHp": 0
+  },
+  {
+    "type": "faint",
+    "turn": 7,
+    "side": "b"
+  },
+  {
+    "type": "match_end",
+    "turn": 7,
+    "winner": "a",
+    "hp": {
+      "a": 6,
+      "b": 0
+    }
+  }
+]

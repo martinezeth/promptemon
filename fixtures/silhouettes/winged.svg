@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Winged creature silhouette">
+  <!-- Neutral silhouette: one flat shape on a transparent background. The
+       arena tints it by element, using the shape as a mask. -->
+  <path fill="#000" d="M128 60c8 0 15 6 16 14 22-30 56-44 96-40-2 34-18 62-46 80 14 4 26 12 34 24-20 14-44 18-66 12l-14 28 10 44h-22l-8-30-8 30H98l10-44-14-28c-22 6-46 2-66-12 8-12 20-20 34-24C34 96 18 68 16 34c40-4 74 10 96 40 1-8 8-14 16-14z"/>
+</svg>
