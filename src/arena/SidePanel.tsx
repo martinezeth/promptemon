@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 import { RULES, type SideId } from "../../shared/types.ts";
-import { UNKNOWN_OWNER, type Owner } from "./owners.ts";
-import { Portrait, type ArtState } from "./Portrait.tsx";
+import { designingText, UNKNOWN_OWNER, type Owner } from "./owners.ts";
+import type { Picture } from "./picture.ts";
+import { Portrait } from "./Portrait.tsx";
 import { ELEMENT_TINT } from "./tuning.ts";
 import type { SideView } from "./view.ts";
 
@@ -39,12 +40,20 @@ function Bar({ id, kind, label, value, max }: BarProps) {
 interface SidePanelProps {
   side: SideId;
   view: SideView | null;
-  art: ArtState;
+  picture: Picture;
   // Null before any match has been started.
   owner: Owner | null;
+  // True while the stream is open and `match_start` has not arrived.
+  designing: boolean;
 }
 
-export function SidePanel({ side, view, art, owner }: SidePanelProps) {
+export function SidePanel({
+  side,
+  view,
+  picture,
+  owner,
+  designing,
+}: SidePanelProps) {
   if (view === null) {
     return (
       <section className="panel side" data-testid={`side-${side}`}>
@@ -56,7 +65,13 @@ export function SidePanel({ side, view, art, owner }: SidePanelProps) {
               <span className="owner-label">{owner.label}</span>
             </p>
           )}
-          <p className="muted">Waiting for the match to start.</p>
+          <p className="muted" data-testid={`waiting-${side}`}>
+            {owner === null
+              ? "No match has been started."
+              : designing
+                ? designingText(owner)
+                : "No creature was received."}
+          </p>
         </div>
       </section>
     );
@@ -69,7 +84,11 @@ export function SidePanel({ side, view, art, owner }: SidePanelProps) {
       data-testid={`side-${side}`}
       style={tint}
     >
-      <Portrait creature={creature} art={art} testId={`portrait-${side}`} />
+      <Portrait
+        creature={creature}
+        picture={picture}
+        testId={`portrait-${side}`}
+      />
       <div className="side-details">
         <h2 className="side-name">
           {creature.name}

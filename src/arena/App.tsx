@@ -10,7 +10,7 @@ import {
   UNKNOWN_OWNERS,
   type Owners,
 } from "./owners.ts";
-import { NO_ART, type ArtState } from "./Portrait.tsx";
+import { NO_ART, pictureFor, useCutOut, type ArtState } from "./picture.ts";
 import { SidePanel } from "./SidePanel.tsx";
 import {
   isBattleEvent,
@@ -18,6 +18,7 @@ import {
   type MatchStream,
   type StreamEnd,
 } from "./stream.ts";
+import { PLAYBACK } from "./tuning.ts";
 import { usePlayback } from "./usePlayback.ts";
 
 const SAMPLE: BattleEvent[] = (sampleEvents as unknown[]).filter(isBattleEvent);
@@ -64,6 +65,34 @@ export function App() {
   const [owners, setOwners] = useState<Owners | null>(null);
   const stream = useRef<MatchStream | null>(null);
 
+  // The wait for pictures. It starts when `match_start` arrives and is over
+  // once the time in tuning.ts has passed.
+  const [waitOver, setWaitOver] = useState(false);
+  const waitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function clearWait(): void {
+    if (waitTimer.current !== null) clearTimeout(waitTimer.current);
+    waitTimer.current = null;
+    setWaitOver(false);
+  }
+
+  // Each side's picture. While the stream is open, a side with no art
+  // message yet is still expecting one.
+  const loadedA = useCutOut(art.a);
+  const loadedB = useCutOut(art.b);
+  const pictures = {
+    a: pictureFor(art.a, loadedA, live, waitOver),
+    b: pictureFor(art.b, loadedB, live, waitOver),
+  };
+  const drawing = pictures.a.mode === "drawing" || pictures.b.mode === "drawing";
+
+  // A live match is held at `match_start` until neither side is still being
+  // drawn: both pictures ready, or failed, or the wait over. Holding only
+  // delays what is shown. The stream goes on being read and closed as usual.
+  const { release } = playback;
+  useEffect(() => {
+    if (!drawing) release();
+  }, [drawing, release]);
+
   // Fill the picker. This is a plain request and starts no match.
   useEffect(() => {
     const controller = new AbortController();
@@ -87,7 +116,13 @@ export function App() {
   }, [attempt]);
 
   // Leaving the page closes the stream. It never opens one.
-  useEffect(() => () => stream.current?.stop(), []);
+  useEffect(
+    () => () => {
+      stream.current?.stop();
+      if (waitTimer.current !== null) clearTimeout(waitTimer.current);
+    },
+    [],
+  );
 
   const busy = live || playback.playing;
   const canStart = !busy && matchups.status === "ok" && selected !== "";
@@ -98,10 +133,17 @@ export function App() {
     if (!canStart) return;
     playback.reset();
     setArt(NO_ART_YET);
+    clearWait();
     const opened = openMatchStream(selected, {
       onBattle: (event: BattleEvent) => {
         if (event.type === "match_start") {
           setStatus({ tone: "info", text: `Receiving ${selected}.` });
+          if (waitTimer.current === null) {
+            waitTimer.current = setTimeout(
+              () => setWaitOver(true),
+              PLAYBACK.pictureWaitMaxMs,
+            );
+          }
         }
         playback.enqueue([event]);
       },
@@ -120,19 +162,18 @@ export function App() {
       },
     });
     if (opened === null) return;
+    playback.hold();
     setOwners(ownersFor(selected));
     stream.current = opened;
     setLive(true);
-    setStatus({
-      tone: "info",
-      text: `Started ${selected}. Waiting for the creatures to be designed.`,
-    });
+    setStatus({ tone: "info", text: `Started ${selected}.` });
   }
 
   function playSample(): void {
     if (busy) return;
     playback.reset();
     setArt(NO_ART_YET);
+    clearWait();
     setOwners(SAMPLE_OWNERS);
     setStatus({
       tone: "info",
@@ -143,6 +184,7 @@ export function App() {
 
   function stop(): void {
     playback.halt();
+    clearWait();
     if (stream.current !== null) stream.current.stop();
     else setStatus({ tone: "info", text: "Stopped." });
   }
@@ -159,7 +201,11 @@ export function App() {
       <header className="header">
         <h1 className="title">Promptemon</h1>
         <span className="muted" data-testid="turn">
-          {view.turn === null ? "No match playing" : `Turn ${view.turn}`}
+          {view.turn !== null
+            ? `Turn ${view.turn}`
+            : view.a !== null
+              ? "About to begin"
+              : "No match playing"}
         </span>
       </header>
 
@@ -246,6 +292,13 @@ export function App() {
         </p>
       )}
 
+      {drawing && view.a !== null ? (
+        <p className="notice info" role="status" data-testid="hold">
+          Drawing the creatures' pictures. The match plays as soon as both
+          are ready.
+        </p>
+      ) : null}
+
       {winnerText === null ? null : (
         <p className="banner" data-testid="winner">
           {winnerText}
@@ -253,8 +306,20 @@ export function App() {
       )}
 
       <div className="sides">
-        <SidePanel side="a" view={view.a} art={art.a} owner={owners?.a ?? null} />
-        <SidePanel side="b" view={view.b} art={art.b} owner={owners?.b ?? null} />
+        <SidePanel
+          side="a"
+          view={view.a}
+          picture={pictures.a}
+          owner={owners?.a ?? null}
+          designing={live}
+        />
+        <SidePanel
+          side="b"
+          view={view.b}
+          picture={pictures.b}
+          owner={owners?.b ?? null}
+          designing={live}
+        />
       </div>
 
       <EventLog lines={view.log} owners={owners ?? UNKNOWN_OWNERS} />

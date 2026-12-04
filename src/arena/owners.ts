@@ -88,6 +88,22 @@ export function describeMatchup(matchup: string): string {
   return `${matchup}  (a: ${owners.a.label}, b: ${owners.b.label})`;
 }
 
+// What a side's panel says while its creature does not exist yet. The
+// stream reports nothing before `match_start`, so this never claims that
+// one side has finished before the other.
+export function designingText(owner: Owner): string {
+  switch (owner.kind) {
+    case "model":
+      return `${owner.label} is designing its creature.`;
+    case "dummy":
+      return "The dummy adapter is supplying a default creature. No model is designing one.";
+    case "sample":
+      return "The sample creature is loading.";
+    case "unknown":
+      return "This side's creature is being designed.";
+  }
+}
+
 // Who a move's reason is attributed to in the log.
 export function reasonSpeaker(owner: Owner): string {
   switch (owner.kind) {
