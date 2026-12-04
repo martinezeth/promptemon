@@ -62,7 +62,7 @@ export function SidePanel({
           {owner === null ? null : (
             <p className="owner" data-testid={`owner-${side}`}>
               <span className="owner-caption">Owned by</span>{" "}
-              <span className="owner-label">{owner.label}</span>
+              <span className="owner-label" title={(owner ?? UNKNOWN_OWNER).modelId ?? undefined}>{owner.label}</span>
             </p>
           )}
           <p className="muted" data-testid={`waiting-${side}`}>
@@ -99,7 +99,7 @@ export function SidePanel({
           <span className="owner-caption">
             Side {side.toUpperCase()}, owned by
           </span>{" "}
-          <span className="owner-label">
+          <span className="owner-label" title={(owner ?? UNKNOWN_OWNER).modelId ?? undefined}>
             {(owner ?? UNKNOWN_OWNER).label}
           </span>
         </p>
