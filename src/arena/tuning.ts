@@ -22,6 +22,11 @@ export const PLAYBACK = {
   } satisfies Record<BattleEvent["type"], number>,
   // Multiplies playback speed. 2 plays twice as fast.
   speed: 1,
+  // A live match is not played until both pictures are ready. This is the
+  // longest that wait may last, in milliseconds, counted from the moment
+  // `match_start` arrives. After it the match plays, with a silhouette on
+  // any side whose picture is still missing.
+  pictureWaitMaxMs: 30_000,
 } as const;
 
 // ---------- Layout, in CSS pixels unless the name says otherwise ----------
@@ -84,6 +89,19 @@ export const ART = {
   // If at least this share of the picture is removed, there is no creature
   // in it and the silhouette is shown instead.
   maxRemovedFraction: 0.98,
+} as const;
+
+// The picture frame while a picture is being drawn.
+export const DRAWING = {
+  // How strongly the frame is tinted with the element's colour, 0 to 100.
+  tintPercent: 14,
+  // Width of the frame's border.
+  borderWidth: 2,
+  radius: 12,
+  // One full pulse, there and back.
+  pulseMs: 2400,
+  // How faint the frame gets at the low point of a pulse, 0 to 1.
+  pulseMinOpacity: 0.55,
 } as const;
 
 // ---------- Colour ----------

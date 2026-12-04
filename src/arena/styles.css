@@ -196,6 +196,45 @@ button.control {
   object-fit: contain;
 }
 
+/* The frame while the picture is being drawn. */
+.portrait-drawing {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--layout-gap-small);
+  padding: var(--layout-gap-small);
+  border: var(--drawing-border-width) dashed var(--tint);
+  border-radius: var(--drawing-radius);
+  background: color-mix(in srgb, var(--tint) var(--drawing-tint-percent), transparent);
+  color: var(--tint);
+  text-align: center;
+  animation: drawing-pulse var(--drawing-pulse-ms) ease-in-out infinite;
+}
+
+.portrait-drawing-caption {
+  font-size: var(--type-small-size);
+}
+
+.portrait-drawing-name {
+  font-weight: var(--type-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+@keyframes drawing-pulse {
+  50% {
+    opacity: var(--drawing-pulse-min-opacity);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-drawing {
+    animation: none;
+  }
+}
+
 .portrait-silhouette {
   background-color: var(--tint);
   -webkit-mask: var(--silhouette) center / contain no-repeat;
