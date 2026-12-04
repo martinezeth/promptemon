@@ -121,10 +121,11 @@ Working:
 - The plain-view arena: health and energy bars, event log, each creature's
   owning model, generated pictures with the background removed.
 
-Further iteration will be a 3d Arena, rather than a 2D UI.
+The next iteration will be a 3D arena in place of the 2D view.
 
 This version is meant to run locally only.
 
 ## Working on it
+
 Before changing anything, read [SPEC.md](SPEC.md) sections 3 and 12, and
 [CLAUDE.md](CLAUDE.md) or [AGENTS.md](AGENTS.md).
