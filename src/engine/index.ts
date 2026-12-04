@@ -12,13 +12,30 @@ import type {
   SideId,
   TurnResult,
 } from "../../shared/types.ts";
+import { RULES } from "../../shared/types.ts";
 
 function notImplemented(name: string): never {
   throw new Error(`${name} is not implemented yet`);
 }
 
+// Energy cost of one move, in whole-number arithmetic (SPEC.md section 4):
+// accuracy is turned into a whole percentage first, so that a product such as
+// 0.57 * 100 never decides which side of a ceiling the cost falls on.
+function moveCost(power: number, accuracy: number): number {
+  const pct = Math.round(accuracy * 100);
+  return Math.ceil((power * pct) / (RULES.energyCostDivisor * 100));
+}
+
 export function deriveCreature(spec: CreatureSpec): Creature {
-  return notImplemented("deriveCreature");
+  return {
+    name: spec.name,
+    description: spec.description,
+    element: spec.element,
+    stats: { ...spec.stats },
+    moves: spec.moves.map((move) => ({ ...move })),
+    maxHp: RULES.hpBase + RULES.hpPerPoint * spec.stats.hp,
+    moveCosts: spec.moves.map((move) => moveCost(move.power, move.accuracy)),
+  };
 }
 
 export function startMatch(a: Creature, b: Creature, seed: string): TurnResult {
